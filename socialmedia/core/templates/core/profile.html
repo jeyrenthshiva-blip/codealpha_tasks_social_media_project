@@ -1,0 +1,27 @@
+{% extends 'core/base.html' %}
+{% block content %}
+
+<h2>{{ profile_user.username }}'s Profile</h2>
+
+<p>Followers: {{ profile.followers.count }}</p>
+
+{% if request.user != profile_user %}
+<form method="POST" action="{% url 'follow' profile_user.username %}">
+    {% csrf_token %}
+    <button type="submit">
+        {% if request.user in profile.followers.all %}
+            Unfollow
+        {% else %}
+            Follow
+        {% endif %}
+    </button>
+</form>
+{% endif %}
+
+<hr>
+
+{% for post in posts %}
+    <p>{{ post.content }}</p>
+{% endfor %}
+
+{% endblock %}

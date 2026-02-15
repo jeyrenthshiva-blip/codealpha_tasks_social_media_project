@@ -1,0 +1,57 @@
+{% extends 'core/base.html' %}
+{% block content %}
+
+<h2>Create Post</h2>
+
+<form method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+    <textarea name="content" required></textarea><br>
+    <input type="file" name="image"><br>
+    <button type="submit">Post</button>
+</form>
+
+<hr>
+
+{% for post in posts %}
+<div>
+    <strong>
+        <a href="{% url 'profile' post.user.username %}">
+            {{ post.user.username }}
+        </a>
+    </strong>
+
+    <p>{{ post.content }}</p>
+
+    {% if post.image %}
+        <img src="{{ post.image.url }}" width="300">
+    {% endif %}
+
+    <button onclick="likePost({{ post.id }})">
+        Like (<span id="likes-{{ post.id }}">{{ post.like_set.count }}</span>)
+    </button>
+
+    <form method="POST" action="{% url 'comment_post' post.id %}">
+        {% csrf_token %}
+        <input type="text" name="comment" placeholder="Add comment">
+        <button type="submit">Comment</button>
+    </form>
+
+    {% for comment in post.comment_set.all %}
+        <p><b>{{ comment.user.username }}</b>: {{ comment.content }}</p>
+    {% endfor %}
+
+    <hr>
+</div>
+{% endfor %}
+
+<script>
+function likePost(postId) {
+    fetch(`/like/${postId}/`)
+    .then(response => response.json())
+    .then(data => {
+        document.getElementById(`likes-${postId}`).innerText = data.likes;
+    });
+}
+</script>
+
+{% endblock %}
